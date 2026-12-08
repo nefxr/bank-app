@@ -8,7 +8,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/db.php';
 
-$action = $_POST['action'] ?? '';
+$action = $_POST['action'] ?? $_GET['action'] ?? '';
 
 switch ($action) {
     case 'register':

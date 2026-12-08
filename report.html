@@ -37,6 +37,14 @@
         Сводная таблица операций за выбранный период. Страница доступна сотруднику банка.
       </p>
 
+      <div class="period-chips" id="period-chips" role="group" aria-label="Быстрый выбор периода">
+        <button type="button" class="period-chip" data-period="month">Текущий месяц</button>
+        <button type="button" class="period-chip" data-period="prev-month">Прошлый месяц</button>
+        <button type="button" class="period-chip" data-period="quarter">Последние 3 месяца</button>
+        <button type="button" class="period-chip" data-period="year">Текущий год</button>
+        <button type="button" class="period-chip" data-period="all">Всё время</button>
+      </div>
+
       <form class="filter-panel" id="report-filter">
         <div class="filter-panel__field">
           <label class="filter-panel__label" for="report-from">Период с</label>
@@ -99,7 +107,7 @@
           <tbody>
             <tr>
               <td colspan="3" class="table__empty">
-                Укажите период и нажмите «Сформировать отчёт».
+                Отчёт формируется за текущий месяц. Выберите другой период или нажмите кнопку выше.
               </td>
             </tr>
           </tbody>

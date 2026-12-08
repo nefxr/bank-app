@@ -712,22 +712,57 @@ function initApplicationsPanel() {
 
 /* ---------- Страница финансовой отчётности ---------- */
 
+function toLocalISODate(date) {
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${date.getFullYear()}-${month}-${day}`;
+}
+
+function getPeriodRange(period) {
+  const now = new Date();
+  const from = new Date(now.getFullYear(), now.getMonth(), 1);
+
+  switch (period) {
+    case 'prev-month':
+      from.setMonth(from.getMonth() - 1);
+      return { from: new Date(from.getFullYear(), from.getMonth(), 1), to: new Date(from.getFullYear(), from.getMonth() + 1, 0) };
+    case 'quarter':
+      from.setMonth(from.getMonth() - 2);
+      return { from, to: now };
+    case 'year':
+      return { from: new Date(now.getFullYear(), 0, 1), to: now };
+    case 'all':
+      return { from: new Date(2000, 0, 1), to: now };
+    default:
+      return { from, to: now };
+  }
+}
+
 function initReportPage() {
   initBurger();
   initLogout();
 
   const form = document.getElementById('report-filter');
   const errorBox = document.getElementById('report-error');
+  const dateFromInput = document.getElementById('report-from');
+  const dateToInput = document.getElementById('report-to');
+  const submitButton = form ? form.querySelector('button[type="submit"]') : null;
 
   const generateReport = async () => {
     hideMessage(errorBox);
 
-    const dateFrom = document.getElementById('report-from').value;
-    const dateTo = document.getElementById('report-to').value;
+    const dateFrom = dateFromInput ? dateFromInput.value : '';
+    const dateTo = dateToInput ? dateToInput.value : '';
 
     if (!dateFrom || !dateTo || dateFrom > dateTo) {
       showMessage(errorBox, 'Укажите корректный период отчёта.', true);
       return;
+    }
+
+    if (submitButton) {
+      submitButton.disabled = true;
+      submitButton.dataset.label = submitButton.textContent;
+      submitButton.textContent = 'Формирование…';
     }
 
     const params = new URLSearchParams({ dateFrom, dateTo });
@@ -737,6 +772,11 @@ function initReportPage() {
       renderReport(data);
     } catch (error) {
       showMessage(errorBox, error.message, true);
+    } finally {
+      if (submitButton) {
+        submitButton.disabled = false;
+        submitButton.textContent = submitButton.dataset.label || 'Сформировать отчёт';
+      }
     }
   };
 
@@ -745,17 +785,53 @@ function initReportPage() {
     generateReport();
   });
 
+  const clearActiveChip = () => {
+    document.querySelectorAll('.period-chip.is-active').forEach((chip) => {
+      chip.classList.remove('is-active');
+    });
+  };
+
+  [dateFromInput, dateToInput].forEach((input) => {
+    if (input) {
+      input.addEventListener('change', clearActiveChip);
+    }
+  });
+
+  document.querySelectorAll('.period-chip').forEach((chip) => {
+    chip.addEventListener('click', () => {
+      const range = getPeriodRange(chip.dataset.period);
+
+      if (!range) {
+        return;
+      }
+
+      if (dateFromInput) {
+        dateFromInput.value = toLocalISODate(range.from);
+      }
+      if (dateToInput) {
+        dateToInput.value = toLocalISODate(range.to);
+      }
+
+      clearActiveChip();
+      chip.classList.add('is-active');
+      generateReport();
+    });
+  });
+
   loadCurrentUser().then(() => {
     if (!currentUser || currentUser.role !== 'employee') {
       window.location.href = 'index.html';
       return;
     }
 
-    const now = new Date();
-    const firstDay = new Date(now.getFullYear(), now.getMonth(), 1);
+    const range = getPeriodRange('month');
 
-    document.getElementById('report-from').value = firstDay.toISOString().slice(0, 10);
-    document.getElementById('report-to').value = now.toISOString().slice(0, 10);
+    if (dateFromInput) {
+      dateFromInput.value = toLocalISODate(range.from);
+    }
+    if (dateToInput) {
+      dateToInput.value = toLocalISODate(range.to);
+    }
 
     generateReport();
   });
@@ -793,6 +869,11 @@ function renderReport(data) {
   }
 
   const rows = [];
+
+  if (totals.operationsCount === 0 && totals.creditsCount === 0 && totals.depositsCount === 0) {
+    tbody.innerHTML = '<tr><td colspan="3" class="table__empty">За выбранный период операций и заявок нет. Попробуйте другой период, например «Всё время».</td></tr>';
+    return;
+  }
 
   data.operations.forEach((item) => {
     rows.push(`

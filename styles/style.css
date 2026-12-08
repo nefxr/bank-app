@@ -756,6 +756,72 @@ select.form__control.is-invalid {
   min-height: 18px;
 }
 
+/* ---------- Быстрый выбор периода (отчёт) ---------- */
+
+.period-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.period-chip {
+  padding: 8px 16px;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background-color: var(--color-white);
+  color: var(--color-text-muted);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color var(--transition), background-color var(--transition), color var(--transition), box-shadow var(--transition), transform var(--transition);
+}
+
+.period-chip:hover {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+  transform: translateY(-1px);
+}
+
+.period-chip:active {
+  transform: translateY(0) scale(0.97);
+}
+
+.period-chip.is-active {
+  background-color: var(--color-primary);
+  border-color: var(--color-primary);
+  color: var(--color-white);
+  box-shadow: 0 4px 12px rgba(20, 44, 82, 0.25);
+}
+
+/* ---------- Поля выбора даты ---------- */
+
+input[type="date"].filter-panel__control {
+  position: relative;
+  min-width: 150px;
+  font-variant-numeric: tabular-nums;
+}
+
+input[type="date"].filter-panel__control::-webkit-calendar-picker-indicator {
+  width: 26px;
+  height: 26px;
+  margin-left: 4px;
+  padding: 4px;
+  border-radius: 6px;
+  cursor: pointer;
+  opacity: 0.65;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Crect x='1.5' y='2.5' width='13' height='12' rx='2' fill='none' stroke='%231b3a6b' stroke-width='1.6'/%3E%3Cpath d='M1.5 6h13' stroke='%231b3a6b' stroke-width='1.6'/%3E%3Cpath d='M5 1v3M11 1v3' stroke='%231b3a6b' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: center;
+  transition: opacity var(--transition), background-color var(--transition);
+}
+
+input[type="date"].filter-panel__control::-webkit-calendar-picker-indicator:hover {
+  opacity: 1;
+  background-color: #e8effa;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

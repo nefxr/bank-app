@@ -131,11 +131,21 @@ function validateRegisterForm(form) {
 function validateApplyForm(form) {
   const amount = form.querySelector('#apply-amount');
   const term = form.querySelector('#apply-term');
+  const product = form.querySelector('#apply-product');
 
-  const okAmount = markInvalid(amount, !(Number(amount.value) > 0));
-  const okTerm = markInvalid(term, !(Number(term.value) >= 3 && Number(term.value) <= 84));
+  const minAmount = Number(amount.min) > 0 ? Number(amount.min) : 1;
+  const maxAmount = Number(amount.max) > 0 ? Number(amount.max) : Infinity;
+  const minTerm = Number(term.min) > 0 ? Number(term.min) : 3;
+  const maxTerm = Number(term.max) > 0 ? Number(term.max) : 84;
 
-  return okAmount && okTerm;
+  const amountValue = Number(amount.value);
+  const termValue = Number(term.value);
+
+  const okAmount = markInvalid(amount, !(amountValue >= minAmount && amountValue <= maxAmount));
+  const okTerm = markInvalid(term, !(termValue >= minTerm && termValue <= maxTerm));
+  const okProduct = product ? markInvalid(product, product.value === '') : true;
+
+  return okAmount && okTerm && okProduct;
 }
 
 /* ---------- Интерфейс навигации (разграничение прав доступа) ---------- */
@@ -425,9 +435,84 @@ function initOperationsPage() {
 
 /* ---------- Страница кредитов и депозитов: проверка формы заявки ---------- */
 
+function collectProducts() {
+  const products = { credit: [], deposit: [] };
+
+  document.querySelectorAll('.product-card').forEach((card) => {
+    const type = card.dataset.type;
+    if (!products[type]) {
+      return;
+    }
+    products[type].push({
+      name: card.dataset.product,
+      rate: card.dataset.rate,
+      minAmount: Number(card.dataset.minAmount) || 10000,
+      maxAmount: card.dataset.maxAmount ? Number(card.dataset.maxAmount) : 0,
+      minTerm: Number(card.dataset.minTerm) || 3,
+      maxTerm: Number(card.dataset.maxTerm) || 84,
+    });
+  });
+
+  return products;
+}
+
+function syncApplyForm(typeSelect, productSelect, products) {
+  const type = typeSelect.value;
+  const previous = productSelect.value;
+
+  productSelect.innerHTML = '';
+
+  products[type].forEach((product) => {
+    const option = document.createElement('option');
+    option.value = product.name;
+    option.textContent = product.name;
+    productSelect.appendChild(option);
+  });
+
+  const stillExists = products[type].some((product) => product.name === previous);
+  productSelect.value = stillExists ? previous : (productSelect.options[0] ? productSelect.options[0].value : '');
+
+  updateApplyLimits(productSelect, products[type]);
+}
+
+function updateApplyLimits(productSelect, products) {
+  const limitsHint = document.getElementById('apply-limits');
+  const amountInput = document.getElementById('apply-amount');
+  const termInput = document.getElementById('apply-term');
+
+  if (!limitsHint || !amountInput || !termInput) {
+    return;
+  }
+
+  const product = products.find((item) => item.name === productSelect.value);
+  if (!product) {
+    limitsHint.textContent = '';
+    return;
+  }
+
+  amountInput.min = product.minAmount;
+  amountInput.max = product.maxAmount > 0 ? product.maxAmount : '';
+  termInput.min = product.minTerm;
+  termInput.max = product.maxTerm;
+
+  const amountText = product.maxAmount > 0
+    ? `от ${formatMoney(product.minAmount)} до ${formatMoney(product.maxAmount)} ₽`
+    : `от ${formatMoney(product.minAmount)} ₽`;
+
+  limitsHint.textContent = `Условия выбранного продукта: сумма ${amountText}, срок от ${product.minTerm} до ${product.maxTerm} месяцев.`;
+}
+
 function initCreditsPage() {
   initBurger();
   initLogout();
+
+  const form = document.getElementById('apply-form');
+  const message = document.getElementById('apply-message');
+  const applySection = document.getElementById('apply-section');
+  const typeSelect = form.querySelector('#apply-type');
+  const productSelect = form.querySelector('#apply-product');
+  const submitButton = form.querySelector('button[type="submit"]');
+  const products = collectProducts();
 
   loadCurrentUser().then(() => {
     if (!currentUser) {
@@ -435,25 +520,48 @@ function initCreditsPage() {
       return;
     }
 
-    if (currentUser.role === 'employee') {
-      const applySection = document.getElementById('apply-form');
-      if (applySection) {
-        applySection.classList.add('hidden');
-      }
+    if (currentUser.role === 'employee' && applySection) {
+      applySection.classList.add('hidden');
     }
   });
 
-  document.querySelectorAll('.product-card').forEach((card) => {
-    card.addEventListener('click', () => {
-      const form = document.getElementById('apply-form');
-      form.querySelector('#apply-type').value = card.dataset.type;
-      form.querySelector('#apply-product').value = card.dataset.product;
-      form.scrollIntoView({ behavior: 'smooth' });
-    });
+  syncApplyForm(typeSelect, productSelect, products);
+
+  typeSelect.addEventListener('change', () => {
+    syncApplyForm(typeSelect, productSelect, products);
   });
 
-  const form = document.getElementById('apply-form');
-  const message = document.getElementById('apply-message');
+  productSelect.addEventListener('change', () => {
+    updateApplyLimits(productSelect, products[typeSelect.value]);
+  });
+
+  const selectProductFromCard = (card) => {
+    if (applySection && applySection.classList.contains('hidden')) {
+      return;
+    }
+
+    typeSelect.value = card.dataset.type;
+    syncApplyForm(typeSelect, productSelect, products);
+    productSelect.value = card.dataset.product;
+    updateApplyLimits(productSelect, products[card.dataset.type]);
+
+    document.querySelectorAll('.product-card--selected').forEach((selected) => {
+      selected.classList.remove('product-card--selected');
+    });
+    card.classList.add('product-card--selected');
+
+    form.scrollIntoView({ behavior: 'smooth' });
+  };
+
+  document.querySelectorAll('.product-card').forEach((card) => {
+    card.addEventListener('click', () => selectProductFromCard(card));
+    card.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        selectProductFromCard(card);
+      }
+    });
+  });
 
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
@@ -465,18 +573,34 @@ function initCreditsPage() {
     }
 
     const payload = {
-      applyType: form.querySelector('#apply-type').value,
-      applyProduct: form.querySelector('#apply-product').value,
+      applyType: typeSelect.value,
+      applyProduct: productSelect.value,
       applyAmount: form.querySelector('#apply-amount').value,
       applyTerm: form.querySelector('#apply-term').value,
     };
+
+    if (submitButton) {
+      submitButton.disabled = true;
+      submitButton.dataset.label = submitButton.textContent;
+      submitButton.textContent = 'Отправка…';
+    }
 
     try {
       const data = await apiPost('api/apply.php', payload);
       showMessage(message, data.message, false);
       form.reset();
+      syncApplyForm(typeSelect, productSelect, products);
+
+      document.querySelectorAll('.product-card--selected').forEach((selected) => {
+        selected.classList.remove('product-card--selected');
+      });
     } catch (error) {
       showMessage(message, error.message, true);
+    } finally {
+      if (submitButton) {
+        submitButton.disabled = false;
+        submitButton.textContent = submitButton.dataset.label || 'Отправить заявку';
+      }
     }
   });
 }

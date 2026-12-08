@@ -37,13 +37,13 @@
 
       <h2 class="section-title">Кредитные продукты</h2>
       <div class="products-grid" id="credit-products">
-        <article class="product-card" data-product="Потребительский кредит" data-type="credit" data-rate="14.90">
+        <article class="product-card" data-product="Потребительский кредит" data-type="credit" data-rate="14.90" data-min-amount="10000" data-max-amount="1500000" data-min-term="12" data-max-term="60" tabindex="0" role="button" aria-label="Выбрать продукт Потребительский кредит">
           <h3 class="product-card__title">Потребительский кредит</h3>
           <p class="product-card__text">Сумма: до 1 500 000 ₽</p>
           <p class="product-card__text">Срок: от 12 до 60 месяцев</p>
           <p class="product-card__rate">Ставка от 14,9% годовых</p>
         </article>
-        <article class="product-card" data-product="Автокредит" data-type="credit" data-rate="12.50">
+        <article class="product-card" data-product="Автокредит" data-type="credit" data-rate="12.50" data-min-amount="10000" data-max-amount="3000000" data-min-term="24" data-max-term="84" tabindex="0" role="button" aria-label="Выбрать продукт Автокредит">
           <h3 class="product-card__title">Автокредит</h3>
           <p class="product-card__text">Сумма: до 3 000 000 ₽</p>
           <p class="product-card__text">Срок: от 24 до 84 месяцев</p>
@@ -53,13 +53,13 @@
 
       <h2 class="section-title">Депозитные продукты</h2>
       <div class="products-grid" id="deposit-products">
-        <article class="product-card" data-product="Вклад «Надёжный»" data-type="deposit" data-rate="9.50">
+        <article class="product-card" data-product="Вклад «Надёжный»" data-type="deposit" data-rate="9.50" data-min-amount="50000" data-min-term="6" data-max-term="24" tabindex="0" role="button" aria-label="Выбрать продукт Вклад «Надёжный»">
           <h3 class="product-card__title">Вклад «Надёжный»</h3>
           <p class="product-card__text">Сумма: от 50 000 ₽</p>
           <p class="product-card__text">Срок: от 6 до 24 месяцев</p>
           <p class="product-card__rate">Ставка до 9,5% годовых</p>
         </article>
-        <article class="product-card" data-product="Вклад «Накопительный»" data-type="deposit" data-rate="8.20">
+        <article class="product-card" data-product="Вклад «Накопительный»" data-type="deposit" data-rate="8.20" data-min-amount="10000" data-min-term="3" data-max-term="12" tabindex="0" role="button" aria-label="Выбрать продукт Вклад «Накопительный»">
           <h3 class="product-card__title">Вклад «Накопительный»</h3>
           <p class="product-card__text">Сумма: от 10 000 ₽</p>
           <p class="product-card__text">Срок: от 3 до 12 месяцев</p>
@@ -67,7 +67,8 @@
         </article>
       </div>
 
-      <h2 class="section-title">Заявка на кредит или депозит</h2>
+      <div class="apply-section" id="apply-section">
+      <h2 class="section-title">Оформление заявки</h2>
       <form class="form" id="apply-form" novalidate>
         <div class="form__field">
           <label class="form__label" for="apply-type">Тип заявки</label>
@@ -94,8 +95,10 @@
           <input class="form__control" type="number" id="apply-term" name="applyTerm" min="3" max="84" required>
         </div>
         <button type="submit" class="btn btn--primary form__submit">Отправить заявку</button>
+        <p class="form__hint" id="apply-limits"></p>
         <p class="message hidden" id="apply-message"></p>
       </form>
+      </div>
     </section>
   </main>
 

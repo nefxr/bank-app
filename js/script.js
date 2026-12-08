@@ -531,12 +531,11 @@ function initCreditsPage() {
       return;
     }
 
-    if (currentUser.role === 'employee') {
-      if (applySection) {
-        applySection.classList.add('hidden');
-      }
-      initApplicationsPanel();
+    if (currentUser.role === 'employee' && applySection) {
+      applySection.classList.add('hidden');
     }
+
+    initApplicationsPanel();
   });
 
   syncApplyForm(typeSelect, productSelect, products);
@@ -621,8 +620,13 @@ function initCreditsPage() {
 
 /* ---------- Панель заявок клиентов (сотрудник банка) ---------- */
 
-function renderApplications(applications) {
+function renderApplications(applications, canManage) {
   const tbody = document.querySelector('#applications-table tbody');
+
+  const clientColumn = document.querySelector('#applications-table .col-client');
+  if (clientColumn) {
+    clientColumn.classList.toggle('hidden', !canManage);
+  }
 
   if (applications.length === 0) {
     tbody.innerHTML = '<tr><td colspan="9" class="table__empty">Заявок по выбранному фильтру нет.</td></tr>';
@@ -631,14 +635,15 @@ function renderApplications(applications) {
 
   tbody.innerHTML = applications.map((item) => {
     const statusInfo = APPLICATION_STATUSES[item.status] || ['—', ''];
-    const actions = item.status === 'new'
+    const clientCell = canManage ? `<td>${escapeHtml(item.client_name)}</td>` : '';
+    const actions = canManage && item.status === 'new'
       ? `<button type="button" class="btn btn--small btn--success" data-action="approved" data-type="${escapeHtml(item.type)}" data-id="${Number(item.id)}">Принять</button>` +
         `<button type="button" class="btn btn--small btn--danger" data-action="rejected" data-type="${escapeHtml(item.type)}" data-id="${Number(item.id)}">Отклонить</button>`
       : '<span class="table__muted">—</span>';
 
     return `
       <tr>
-        <td>${escapeHtml(item.client_name)}</td>
+        ${clientCell}
         <td>${APPLICATION_TYPE_NAMES[item.type] || escapeHtml(item.type)}</td>
         <td>${escapeHtml(item.product_name)}</td>
         <td>${formatMoney(item.amount)}</td>
@@ -651,12 +656,12 @@ function renderApplications(applications) {
   }).join('');
 }
 
-async function loadApplications() {
+async function loadApplications(canManage) {
   const statusSelect = document.getElementById('applications-status');
   const status = statusSelect ? statusSelect.value : '';
   const params = status !== '' ? `?status=${encodeURIComponent(status)}` : '';
   const data = await apiGet(`api/applications.php${params}`);
-  renderApplications(data.applications);
+  renderApplications(data.applications, canManage);
 }
 
 function initApplicationsPanel() {
@@ -664,6 +669,13 @@ function initApplicationsPanel() {
 
   if (!section) {
     return;
+  }
+
+  const canManage = currentUser !== null && currentUser.role === 'employee';
+
+  const title = section.querySelector('.section-title');
+  if (title) {
+    title.textContent = canManage ? 'Заявки клиентов' : 'Мои заявки на кредиты и вклады';
   }
 
   section.classList.remove('hidden');
@@ -674,7 +686,7 @@ function initApplicationsPanel() {
 
   const reload = async () => {
     try {
-      await loadApplications();
+      await loadApplications(canManage);
     } catch (error) {
       showMessage(message, error.message, true);
     }
@@ -687,7 +699,7 @@ function initApplicationsPanel() {
   tbody.addEventListener('click', async (event) => {
     const button = event.target.closest('button[data-action]');
 
-    if (!button) {
+    if (!button || !canManage) {
       return;
     }
 

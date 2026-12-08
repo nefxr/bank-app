@@ -1,46 +1,62 @@
 <?php
 /**
- * Работа с заявками клиентов на кредиты и вклады (только для сотрудника банка).
+ * Работа с заявками клиентов на кредиты и вклады.
  * GET  — список заявок из таблиц credits и deposits (фильтр по статусу: ?status=new|approved|rejected).
- * POST — изменение статуса заявки: { type: credit|deposit, id: N, status: approved|rejected }.
+ *        Сотрудник видит все заявки, клиент — только свои.
+ * POST — изменение статуса заявки сотрудником: { type: credit|deposit, id: N, status: approved|rejected }.
  */
 
 declare(strict_types=1);
 
 require_once __DIR__ . '/db.php';
 
-$user = require_employee();
+$user = require_auth();
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     change_application_status();
 }
 
-respond(['success' => true, 'applications' => load_applications()]);
+respond(['success' => true, 'applications' => load_applications($user)]);
 
 /**
  * Возвращает объединённый список заявок: сначала новые, затем по дате убывания.
  */
-function load_applications(): array
+function load_applications(array $user): array
 {
     $allowedStatuses = ['new', 'approved', 'rejected'];
     $status = in_array($_GET['status'] ?? '', $allowedStatuses, true) ? $_GET['status'] : '';
+
+    $conditions = [];
+    $params = [];
+    $types = '';
+
+    if ($user['role'] !== 'employee') {
+        $conditions[] = 'client_id = ?';
+        $params[] = $user['id'];
+        $types .= 'i';
+    }
+
+    if ($status !== '') {
+        $conditions[] = 'status = ?';
+        $params[] = $status;
+        $types .= 's';
+    }
+
+    $where = $conditions !== [] ? ' WHERE ' . implode(' AND ', $conditions) : '';
 
     $sqlCredits = "SELECT c.id, c.product_name, c.amount, c.term_months, c.rate, c.status, c.created_at,
                           CONCAT(cl.last_name, ' ', cl.first_name) AS client_name
                    FROM credits c
                    JOIN clients cl ON cl.id = c.client_id"
-        . ($status !== '' ? ' WHERE c.status = ?' : '') .
+        . $where .
         ' ORDER BY c.created_at DESC, c.id DESC LIMIT 500';
 
     $sqlDeposits = "SELECT d.id, d.product_name, d.amount, d.term_months, d.rate, d.status, d.created_at,
                            CONCAT(cl.last_name, ' ', cl.first_name) AS client_name
                     FROM deposits d
                     JOIN clients cl ON cl.id = d.client_id"
-        . ($status !== '' ? ' WHERE d.status = ?' : '') .
+        . $where .
         ' ORDER BY d.created_at DESC, d.id DESC LIMIT 500';
-
-    $params = $status !== '' ? [$status] : [];
-    $types = $status !== '' ? 's' : '';
 
     $applications = [];
 
@@ -71,6 +87,12 @@ function load_applications(): array
  */
 function change_application_status(): void
 {
+    if (($_SESSION['role'] ?? '') !== 'employee') {
+        http_response_code(403);
+        echo json_encode(['success' => false, 'message' => 'Изменение статуса доступно только сотруднику банка'], JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+
     $data = json_decode(file_get_contents('php://input') ?: '', true);
 
     if (!is_array($data)) {

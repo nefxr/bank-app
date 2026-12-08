@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Вход в личный кабинет — Банк «Донской»</title>
+  <meta name="description" content="Авторизация в личном кабинете клиента банка «Донской».">
+  <link rel="stylesheet" href="styles/style.css">
+</head>
+<body>
+  <header class="header">
+    <div class="header__inner">
+      <a href="index.html" class="logo">
+        <img src="img/logo.svg" alt="Логотип банка «Донской»" class="logo__img">
+        <span class="logo__text">Банк «Донской»</span>
+      </a>
+      <button class="burger" id="burger" aria-label="Открыть меню">
+        <span></span><span></span><span></span>
+      </button>
+      <nav class="nav" id="nav">
+        <a href="index.html" class="nav__link">Главная</a>
+        <a href="accounts.html" class="nav__link auth-required">Счета</a>
+        <a href="operations.html" class="nav__link auth-required">Операции</a>
+        <a href="credits.html" class="nav__link auth-required">Кредиты и депозиты</a>
+        <a href="report.html" class="nav__link employee-required">Отчётность</a>
+        <a href="login.html" class="nav__link nav__link--active guest-required">Вход</a>
+        <a href="register.html" class="nav__link guest-required">Регистрация</a>
+        <a href="#" class="nav__link auth-required" id="logout-link">Выход</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="page page--narrow">
+      <h1 class="page__title">Вход в личный кабинет</h1>
+      <form class="form" id="login-form" novalidate>
+        <div class="form__field">
+          <label class="form__label" for="login-email">Электронная почта</label>
+          <input class="form__control" type="email" id="login-email" name="email" required>
+        </div>
+        <div class="form__field">
+          <label class="form__label" for="login-password">Пароль</label>
+          <input class="form__control" type="password" id="login-password" name="password" minlength="6" required>
+        </div>
+        <button type="submit" class="btn btn--primary form__submit">Войти</button>
+        <p class="message message--error hidden" id="login-message"></p>
+        <p class="form__hint">Нет аккаунта? <a href="register.html">Зарегистрируйтесь</a>.</p>
+      </form>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer__inner">
+      <div class="footer__col">
+        <h3 class="footer__title">Банк «Донской»</h3>
+        <p class="footer__text">Лицензия ЦБ РФ № 1000. Все операции защищены.</p>
+      </div>
+      <div class="footer__col">
+        <h3 class="footer__title">Контакты</h3>
+        <p class="footer__text">Адрес: г. Донской, ул. Заводская, д. 1</p>
+        <p class="footer__text">Телефон: 8 (800) 000-00-00</p>
+        <p class="footer__text">E-mail: info@donskoy-bank.ru</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/script.js"></script>
+  <script>initLoginPage();</script>
+</body>
+</html>

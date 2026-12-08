@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Банк «Донской» — главная страница</title>
+  <meta name="description" content="Веб-приложение для учёта счетов, операций, кредитов, депозитов и финансовой отчётности банка «Донской».">
+  <link rel="stylesheet" href="styles/style.css">
+</head>
+<body>
+  <header class="header">
+    <div class="header__inner">
+      <a href="index.html" class="logo">
+        <img src="img/logo.svg" alt="Логотип банка «Донской»" class="logo__img">
+        <span class="logo__text">Банк «Донской»</span>
+      </a>
+      <button class="burger" id="burger" aria-label="Открыть меню">
+        <span></span><span></span><span></span>
+      </button>
+      <nav class="nav" id="nav">
+        <a href="index.html" class="nav__link nav__link--active">Главная</a>
+        <a href="accounts.html" class="nav__link auth-required">Счета</a>
+        <a href="operations.html" class="nav__link auth-required">Операции</a>
+        <a href="credits.html" class="nav__link auth-required">Кредиты и депозиты</a>
+        <a href="report.html" class="nav__link employee-required">Отчётность</a>
+        <a href="login.html" class="nav__link guest-required">Вход</a>
+        <a href="register.html" class="nav__link guest-required">Регистрация</a>
+        <a href="#" class="nav__link auth-required" id="logout-link">Выход</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero__content">
+        <h1 class="hero__title">Банк «Донской» — надёжность и стабильность</h1>
+        <p class="hero__text">
+          Банк «Донской» предлагает современные финансовые услуги для частных лиц:
+          открытие и ведение счетов в рублях и иностранной валюте, выгодные вклады,
+          потребительские кредиты и мгновенные переводы. В личном кабинете вы можете
+          отслеживать баланс счетов, историю операций и отправлять заявки на кредитные
+          и депозитные продукты онлайн.
+        </p>
+        <div class="hero__actions">
+          <a href="login.html" class="btn btn--primary guest-required">Войти в личный кабинет</a>
+          <a href="register.html" class="btn btn--outline guest-required">Зарегистрироваться</a>
+          <a href="accounts.html" class="btn btn--primary auth-required">Мои счета</a>
+          <a href="operations.html" class="btn btn--outline auth-required">История операций</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="features">
+      <h2 class="section-title">Преимущества банка</h2>
+      <div class="features__grid">
+        <article class="feature-card">
+          <img src="img/icon-shield.svg" alt="Иконка надёжности" class="feature-card__icon">
+          <h3 class="feature-card__title">Надёжность</h3>
+          <p class="feature-card__text">
+            Средства клиентов застрахованы, а все операции проходят проверку
+            в системе безопасности банка.
+          </p>
+        </article>
+        <article class="feature-card">
+          <img src="img/icon-percent.svg" alt="Иконка процентной ставки" class="feature-card__icon">
+          <h3 class="feature-card__title">Выгодные ставки</h3>
+          <p class="feature-card__text">
+            Депозиты до 9,5% годовых и потребительские кредиты от 12,5% годовых
+            без скрытых комиссий.
+          </p>
+        </article>
+        <article class="feature-card">
+          <img src="img/icon-clock.svg" alt="Иконка скорости обслуживания" class="feature-card__icon">
+          <h3 class="feature-card__title">Скорость</h3>
+          <p class="feature-card__text">
+            Открытие счёта за 5 минут, переводы между счетами мгновенно,
+            заявка на кредит рассматривается за один рабочий день.
+          </p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer__inner">
+      <div class="footer__col">
+        <h3 class="footer__title">Банк «Донской»</h3>
+        <p class="footer__text">Лицензия ЦБ РФ № 1000. Все операции защищены.</p>
+      </div>
+      <div class="footer__col">
+        <h3 class="footer__title">Контакты</h3>
+        <p class="footer__text">Адрес: г. Донской, ул. Заводская, д. 1</p>
+        <p class="footer__text">Телефон: 8 (800) 000-00-00</p>
+        <p class="footer__text">E-mail: info@donskoy-bank.ru</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/script.js"></script>
+  <script>initIndexPage();</script>
+</body>
+</html>

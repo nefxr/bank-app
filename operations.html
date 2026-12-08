@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>История операций — Банк «Донской»</title>
+  <meta name="description" content="История операций по счетам клиента банка «Донской» с фильтрацией по типу операции и периоду.">
+  <link rel="stylesheet" href="styles/style.css">
+</head>
+<body>
+  <header class="header">
+    <div class="header__inner">
+      <a href="index.html" class="logo">
+        <img src="img/logo.svg" alt="Логотип банка «Донской»" class="logo__img">
+        <span class="logo__text">Банк «Донской»</span>
+      </a>
+      <button class="burger" id="burger" aria-label="Открыть меню">
+        <span></span><span></span><span></span>
+      </button>
+      <nav class="nav" id="nav">
+        <a href="index.html" class="nav__link">Главная</a>
+        <a href="accounts.html" class="nav__link auth-required">Счета</a>
+        <a href="operations.html" class="nav__link nav__link--active auth-required">Операции</a>
+        <a href="credits.html" class="nav__link auth-required">Кредиты и депозиты</a>
+        <a href="report.html" class="nav__link employee-required">Отчётность</a>
+        <a href="login.html" class="nav__link guest-required">Вход</a>
+        <a href="register.html" class="nav__link guest-required">Регистрация</a>
+        <a href="#" class="nav__link auth-required" id="logout-link">Выход</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="page">
+      <h1 class="page__title">История операций</h1>
+      <p class="page__subtitle">Все операции по вашим счетам. Используйте фильтр для отбора по типу и периоду.</p>
+
+      <form class="filter-panel" id="operations-filter">
+        <div class="filter-panel__field">
+          <label class="filter-panel__label" for="filter-type">Тип операции</label>
+          <select class="filter-panel__control" id="filter-type" name="type">
+            <option value="all">Все типы</option>
+            <option value="deposit">Пополнение</option>
+            <option value="withdrawal">Списание</option>
+            <option value="transfer">Перевод</option>
+          </select>
+        </div>
+        <div class="filter-panel__field">
+          <label class="filter-panel__label" for="filter-from">Период с</label>
+          <input class="filter-panel__control" type="date" id="filter-from" name="dateFrom">
+        </div>
+        <div class="filter-panel__field">
+          <label class="filter-panel__label" for="filter-to">Период по</label>
+          <input class="filter-panel__control" type="date" id="filter-to" name="dateTo">
+        </div>
+        <div class="filter-panel__field filter-panel__field--actions">
+          <button type="button" class="btn btn--primary" id="filter-reset">Сбросить фильтр</button>
+        </div>
+      </form>
+
+      <div class="table-wrap">
+        <table class="table" id="operations-table">
+          <thead>
+            <tr>
+              <th>№</th>
+              <th>Счёт</th>
+              <th>Тип операции</th>
+              <th>Сумма</th>
+              <th>Дата</th>
+              <th>Описание</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td colspan="6" class="table__empty">Загрузка данных…</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="message message--error hidden" id="operations-error"></p>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer__inner">
+      <div class="footer__col">
+        <h3 class="footer__title">Банк «Донской»</h3>
+        <p class="footer__text">Лицензия ЦБ РФ № 1000. Все операции защищены.</p>
+      </div>
+      <div class="footer__col">
+        <h3 class="footer__title">Контакты</h3>
+        <p class="footer__text">Адрес: г. Донской, ул. Заводская, д. 1</p>
+        <p class="footer__text">Телефон: 8 (800) 000-00-00</p>
+        <p class="footer__text">E-mail: info@donskoy-bank.ru</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/script.js"></script>
+  <script>initOperationsPage();</script>
+</body>
+</html>

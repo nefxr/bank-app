@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Мои счета — Банк «Донской»</title>
+  <meta name="description" content="Список счетов клиента банка «Донской»: номер счёта, валюта, баланс и дата открытия.">
+  <link rel="stylesheet" href="styles/style.css">
+</head>
+<body>
+  <header class="header">
+    <div class="header__inner">
+      <a href="index.html" class="logo">
+        <img src="img/logo.svg" alt="Логотип банка «Донской»" class="logo__img">
+        <span class="logo__text">Банк «Донской»</span>
+      </a>
+      <button class="burger" id="burger" aria-label="Открыть меню">
+        <span></span><span></span><span></span>
+      </button>
+      <nav class="nav" id="nav">
+        <a href="index.html" class="nav__link">Главная</a>
+        <a href="accounts.html" class="nav__link nav__link--active auth-required">Счета</a>
+        <a href="operations.html" class="nav__link auth-required">Операции</a>
+        <a href="credits.html" class="nav__link auth-required">Кредиты и депозиты</a>
+        <a href="report.html" class="nav__link employee-required">Отчётность</a>
+        <a href="login.html" class="nav__link guest-required">Вход</a>
+        <a href="register.html" class="nav__link guest-required">Регистрация</a>
+        <a href="#" class="nav__link auth-required" id="logout-link">Выход</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="page">
+      <h1 class="page__title">Счета</h1>
+      <p class="page__subtitle">Список ваших счетов с указанием валюты, баланса и даты открытия.</p>
+      <div class="table-wrap">
+        <table class="table" id="accounts-table">
+          <thead>
+            <tr>
+              <th>№</th>
+              <th>Номер счёта</th>
+              <th>Валюта</th>
+              <th>Баланс</th>
+              <th>Дата открытия</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td colspan="5" class="table__empty">Загрузка данных…</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="message message--error hidden" id="accounts-error"></p>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer__inner">
+      <div class="footer__col">
+        <h3 class="footer__title">Банк «Донской»</h3>
+        <p class="footer__text">Лицензия ЦБ РФ № 1000. Все операции защищены.</p>
+      </div>
+      <div class="footer__col">
+        <h3 class="footer__title">Контакты</h3>
+        <p class="footer__text">Адрес: г. Донской, ул. Заводская, д. 1</p>
+        <p class="footer__text">Телефон: 8 (800) 000-00-00</p>
+        <p class="footer__text">E-mail: info@donskoy-bank.ru</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/script.js"></script>
+  <script>initAccountsPage();</script>
+</body>
+</html>

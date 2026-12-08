@@ -795,6 +795,88 @@ select.form__control.is-invalid {
   box-shadow: 0 4px 12px rgba(20, 44, 82, 0.25);
 }
 
+/* ---------- Панель новой операции и вкладки ---------- */
+
+.card-panel {
+  padding: 24px;
+  margin-bottom: 32px;
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  background-color: var(--color-white);
+  box-shadow: var(--shadow-card);
+  transition: box-shadow var(--transition), transform var(--transition);
+}
+
+.card-panel:hover {
+  box-shadow: var(--shadow-card-hover);
+}
+
+.card-panel .section-title {
+  margin-top: 0;
+}
+
+.op-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.op-tab {
+  padding: 8px 16px;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background-color: var(--color-white);
+  color: var(--color-text-muted);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color var(--transition), background-color var(--transition), color var(--transition), box-shadow var(--transition), transform var(--transition);
+}
+
+.op-tab:hover {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+  transform: translateY(-1px);
+}
+
+.op-tab:active {
+  transform: translateY(0) scale(0.97);
+}
+
+.op-tab.is-active {
+  background-color: var(--color-primary);
+  border-color: var(--color-primary);
+  color: var(--color-white);
+  box-shadow: 0 4px 12px rgba(20, 44, 82, 0.25);
+}
+
+.op-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: flex-end;
+}
+
+.op-form .filter-panel__field {
+  flex: 1 1 200px;
+}
+
+.op-form .filter-panel__field--actions {
+  flex: 0 0 auto;
+}
+
+.op-form.hidden {
+  display: none;
+}
+
+.op-form .btn[disabled] {
+  opacity: 0.65;
+  cursor: default;
+  transform: none;
+}
+
 /* ---------- Поля выбора даты ---------- */
 
 input[type="date"].filter-panel__control {

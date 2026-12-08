@@ -33,6 +33,9 @@ $typeNames = [
     'deposit' => 'Поступления (пополнение)',
     'withdrawal' => 'Списания (снятие, оплата)',
     'transfer' => 'Переводы между счетами',
+    'transfer_client' => 'Переводы другим клиентам',
+    'payment' => 'Оплата услуг',
+    'interest' => 'Начисление процентов',
 ];
 
 $report = [];
@@ -57,9 +60,9 @@ foreach ($rows as $row) {
     $report[$type]['amount'] = $amount;
     $totalCount += $count;
 
-    if ($type === 'deposit') {
+    if ($type === 'deposit' || $type === 'interest') {
         $totalIn += $amount;
-    } else {
+    } elseif ($type === 'withdrawal' || $type === 'payment') {
         $totalOut += $amount;
     }
 }

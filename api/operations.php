@@ -11,7 +11,7 @@ require_once __DIR__ . '/db.php';
 
 $user = require_auth();
 
-$allowedTypes = ['deposit', 'withdrawal', 'transfer'];
+$allowedTypes = ['deposit', 'withdrawal', 'transfer', 'transfer_client', 'payment', 'interest'];
 
 $type = in_array($_GET['type'] ?? '', $allowedTypes, true) ? $_GET['type'] : '';
 $dateFrom = $_GET['dateFrom'] ?? '';

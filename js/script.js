@@ -12,6 +12,9 @@ const OP_TYPE_NAMES = {
   deposit: 'Пополнение',
   withdrawal: 'Списание',
   transfer: 'Перевод',
+  transfer_client: 'Перевод другому клиенту',
+  payment: 'Оплата услуг',
+  interest: 'Начисление процентов',
 };
 
 const APPLICATION_TYPE_NAMES = {
@@ -370,7 +373,11 @@ function renderOperations(operations) {
 
   tbody.innerHTML = operations
     .map((operation, index) => {
-      const isPositive = operation.op_type === 'deposit';
+      const description = String(operation.description || '');
+      const isPositive = operation.op_type === 'deposit'
+        || operation.op_type === 'interest'
+        || description.startsWith('Зачисление')
+        || description.startsWith('Перевод от');
       const sign = isPositive ? '+' : '−';
       const amountClass = isPositive ? 'amount-positive' : 'amount-negative';
 
@@ -414,6 +421,110 @@ function applyOperationsFilter() {
   renderOperations(filtered);
 }
 
+function accountOptionLabel(account) {
+  const owner = account.client_name ? ` — ${account.client_name}` : '';
+  return `${account.account_number}${owner} — ${formatMoney(account.balance)} ${account.currency}`;
+}
+
+function fillAccountSelect(select, accounts, excludeId) {
+  select.innerHTML = '';
+  accounts
+    .filter((account) => account.id !== excludeId)
+    .forEach((account) => {
+      const option = document.createElement('option');
+      option.value = account.id;
+      option.textContent = accountOptionLabel(account);
+      select.appendChild(option);
+    });
+}
+
+function fillOperationAccounts(accounts) {
+  fillAccountSelect(document.getElementById('op-from'), accounts);
+  fillAccountSelect(document.getElementById('op-to'), accounts);
+  fillAccountSelect(document.getElementById('op-from-client'), accounts);
+  fillAccountSelect(document.getElementById('op-from-payment'), accounts);
+  fillAccountSelect(document.getElementById('interest-account'), accounts);
+}
+
+function switchOperationTab(tabName) {
+  document.querySelectorAll('.op-tab').forEach((tab) => {
+    tab.classList.toggle('is-active', tab.dataset.tab === tabName);
+  });
+
+  document.querySelectorAll('.op-form').forEach((form) => {
+    form.classList.toggle('hidden', form.id !== `op-form-${tabName}`);
+  });
+}
+
+async function loadOperationsList() {
+  const errorBox = document.getElementById('operations-error');
+
+  try {
+    const data = await apiGet('api/operations.php');
+    operationsCache = data.operations;
+    applyOperationsFilter();
+  } catch (error) {
+    showMessage(errorBox, error.message, true);
+  }
+}
+
+async function submitOperation(form) {
+  const message = document.getElementById('op-message');
+  const button = form.querySelector('button[type="submit"]');
+  const action = form.dataset.action;
+  const payload = { action };
+
+  if (action === 'transfer_own') {
+    payload.accountId = Number(document.getElementById('op-from').value);
+    payload.targetAccountId = Number(document.getElementById('op-to').value);
+    payload.amount = document.getElementById('op-amount-own').value;
+
+    if (payload.accountId === payload.targetAccountId) {
+      showMessage(message, 'Выберите разные счета для перевода', true);
+      return;
+    }
+  } else if (action === 'transfer_client') {
+    payload.accountId = Number(document.getElementById('op-from-client').value);
+    payload.targetAccount = document.getElementById('op-target-account').value.trim();
+    payload.amount = document.getElementById('op-amount-client').value;
+  } else if (action === 'payment') {
+    payload.accountId = Number(document.getElementById('op-from-payment').value);
+    payload.service = document.getElementById('op-service').value;
+    payload.amount = document.getElementById('op-amount-payment').value;
+  } else {
+    payload.accountId = Number(document.getElementById('interest-account').value);
+    payload.rate = document.getElementById('interest-rate').value;
+  }
+
+  const originalText = button.textContent;
+  button.disabled = true;
+  button.textContent = 'Выполняется…';
+
+  try {
+    const data = await apiPost('api/transactions.php', payload);
+    showMessage(message, data.message || 'Операция выполнена успешно', false);
+    form.reset();
+    await Promise.all([loadOperationsList(), loadOperationAccounts()]);
+  } catch (error) {
+    showMessage(message, error.message, true);
+  } finally {
+    button.disabled = false;
+    button.textContent = originalText;
+  }
+}
+
+async function loadOperationAccounts() {
+  const panel = document.getElementById('new-operations');
+
+  try {
+    const data = await apiGet('api/accounts.php');
+    fillOperationAccounts(data.accounts || []);
+    panel.classList.remove('hidden');
+  } catch (error) {
+    panel.classList.add('hidden');
+  }
+}
+
 function initOperationsPage() {
   initBurger();
   initLogout();
@@ -424,15 +535,20 @@ function initOperationsPage() {
       return;
     }
 
-    const errorBox = document.getElementById('operations-error');
+    updateNav();
+    loadOperationsList();
+    loadOperationAccounts();
 
-    try {
-      const data = await apiGet('api/operations.php');
-      operationsCache = data.operations;
-      applyOperationsFilter();
-    } catch (error) {
-      showMessage(errorBox, error.message, true);
-    }
+    document.querySelectorAll('.op-tab').forEach((tab) => {
+      tab.addEventListener('click', () => switchOperationTab(tab.dataset.tab));
+    });
+
+    document.querySelectorAll('.op-form').forEach((form) => {
+      form.addEventListener('submit', (event) => {
+        event.preventDefault();
+        submitOperation(form);
+      });
+    });
 
     document.getElementById('filter-type').addEventListener('change', applyOperationsFilter);
     document.getElementById('filter-from').addEventListener('change', applyOperationsFilter);

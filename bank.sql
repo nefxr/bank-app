@@ -43,7 +43,7 @@ CREATE TABLE IF NOT EXISTS accounts (
 CREATE TABLE IF NOT EXISTS operations (
   id          INT UNSIGNED NOT NULL AUTO_INCREMENT,
   account_id  INT UNSIGNED NOT NULL,
-  op_type     ENUM('deposit', 'withdrawal', 'transfer') NOT NULL,
+  op_type     ENUM('deposit', 'withdrawal', 'transfer', 'transfer_client', 'payment', 'interest') NOT NULL,
   amount      DECIMAL(15, 2) NOT NULL,
   op_date     DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   description VARCHAR(255) DEFAULT NULL,

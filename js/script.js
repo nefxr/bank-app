@@ -348,6 +348,41 @@ function initAccountsPage() {
     } catch (error) {
       showMessage(errorBox, error.message, true);
     }
+
+    initOpenAccount(isEmployee);
+  });
+}
+
+function initOpenAccount(isEmployee) {
+  const panel = document.getElementById('open-account-panel');
+
+  if (!panel) {
+    return;
+  }
+
+  if (isEmployee) {
+    panel.classList.add('hidden');
+    return;
+  }
+
+  const button = document.getElementById('open-account-btn');
+  const message = document.getElementById('open-account-message');
+
+  button.addEventListener('click', async () => {
+    button.disabled = true;
+    button.textContent = 'Открываем…';
+
+    try {
+      const data = await apiPost('api/accounts.php', { action: 'open' });
+      showMessage(message, data.message || 'Счет открыт', false);
+      const accounts = await apiGet('api/accounts.php');
+      renderAccounts(accounts.accounts, false);
+    } catch (error) {
+      showMessage(message, error.message, true);
+    } finally {
+      button.disabled = false;
+      button.textContent = 'Открыть новый счет';
+    }
   });
 }
 
@@ -373,19 +408,23 @@ function renderOperations(operations) {
 
   tbody.innerHTML = operations
     .map((operation, index) => {
+      const type = String(operation.op_type || '');
       const description = String(operation.description || '');
-      const isPositive = operation.op_type === 'deposit'
-        || operation.op_type === 'interest'
-        || description.startsWith('Зачисление')
-        || description.startsWith('Перевод от');
-      const sign = isPositive ? '+' : '−';
-      const amountClass = isPositive ? 'amount-positive' : 'amount-negative';
+      const positiveTypes = ['deposit', 'interest'];
+      const negativeTypes = ['withdrawal', 'payment'];
+      const isPositive = positiveTypes.includes(type)
+        || (!negativeTypes.includes(type)
+          && (description.startsWith('Зачисление') || description.startsWith('Перевод от')));
+      const isNeutral = !positiveTypes.includes(type) && !negativeTypes.includes(type) && !isPositive;
+      const sign = isNeutral ? '' : (isPositive ? '+' : '−');
+      const amountClass = isNeutral ? 'amount-neutral' : (isPositive ? 'amount-positive' : 'amount-negative');
+      const typeName = OP_TYPE_NAMES[type] || (type !== '' ? escapeHtml(type) : 'Операция');
 
       return `
         <tr>
           <td>${index + 1}</td>
           <td>${escapeHtml(operation.account_number)}</td>
-          <td>${OP_TYPE_NAMES[operation.op_type] || escapeHtml(operation.op_type)}</td>
+          <td>${typeName}</td>
           <td class="${amountClass}">${sign}${formatMoney(operation.amount)} ${escapeHtml(operation.currency)}</td>
           <td>${formatDateTime(operation.op_date)}</td>
           <td>${escapeHtml(operation.description)}</td>
@@ -439,6 +478,7 @@ function fillAccountSelect(select, accounts, excludeId) {
 }
 
 function fillOperationAccounts(accounts) {
+  fillAccountSelect(document.getElementById('op-deposit-account'), accounts);
   fillAccountSelect(document.getElementById('op-from'), accounts);
   fillAccountSelect(document.getElementById('op-to'), accounts);
   fillAccountSelect(document.getElementById('op-from-client'), accounts);
@@ -474,7 +514,10 @@ async function submitOperation(form) {
   const action = form.dataset.action;
   const payload = { action };
 
-  if (action === 'transfer_own') {
+  if (action === 'deposit') {
+    payload.accountId = Number(document.getElementById('op-deposit-account').value);
+    payload.amount = document.getElementById('op-amount-deposit').value;
+  } else if (action === 'transfer_own') {
     payload.accountId = Number(document.getElementById('op-from').value);
     payload.targetAccountId = Number(document.getElementById('op-to').value);
     payload.amount = document.getElementById('op-amount-own').value;

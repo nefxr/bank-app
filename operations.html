@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>История операций — Банк «Донской»</title>
   <meta name="description" content="История операций по счетам клиента банка «Донской» с фильтрацией по типу операции и периоду.">
-  <link rel="stylesheet" href="styles/style.css">
+  <link rel="stylesheet" href="styles/style.css?v=2">
 </head>
 <body>
   <header class="header">
@@ -64,13 +64,28 @@
       <section class="card-panel hidden" id="new-operations">
         <h2 class="section-title">Новая операция</h2>
         <div class="op-tabs" id="op-tabs">
-          <button type="button" class="op-tab is-active" data-tab="transfer-own">Перевод между счетами</button>
+          <button type="button" class="op-tab is-active" data-tab="deposit">Пополнение счета</button>
+          <button type="button" class="op-tab" data-tab="transfer-own">Перевод между счетами</button>
           <button type="button" class="op-tab" data-tab="transfer-client">Перевод другому клиенту</button>
           <button type="button" class="op-tab" data-tab="payment">Оплата услуг</button>
           <button type="button" class="op-tab employee-required" data-tab="interest">Начисление процентов</button>
         </div>
 
-        <form class="op-form" id="op-form-transfer-own" data-action="transfer_own">
+        <form class="op-form" id="op-form-deposit" data-action="deposit">
+          <div class="filter-panel__field">
+            <label class="filter-panel__label" for="op-deposit-account">Счет для пополнения</label>
+            <select class="filter-panel__control" id="op-deposit-account" required></select>
+          </div>
+          <div class="filter-panel__field">
+            <label class="filter-panel__label" for="op-amount-deposit">Сумма пополнения</label>
+            <input class="filter-panel__control" type="number" id="op-amount-deposit" min="0.01" step="0.01" placeholder="0.00" required>
+          </div>
+          <div class="filter-panel__field filter-panel__field--actions">
+            <button type="submit" class="btn btn--primary">Пополнить</button>
+          </div>
+        </form>
+
+        <form class="op-form hidden" id="op-form-transfer-own" data-action="transfer_own">
           <div class="filter-panel__field">
             <label class="filter-panel__label" for="op-from">Со счёта</label>
             <select class="filter-panel__control" id="op-from" required></select>
@@ -184,7 +199,7 @@
     </div>
   </footer>
 
-  <script src="js/script.js"></script>
+  <script src="js/script.js?v=2"></script>
   <script>initOperationsPage();</script>
 </body>
 </html>

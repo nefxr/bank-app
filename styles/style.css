@@ -368,6 +368,10 @@ main {
   font-weight: 700;
 }
 
+.amount-neutral {
+  color: var(--color-text-muted);
+}
+
 .amount-negative {
   color: var(--color-danger);
   font-weight: 700;

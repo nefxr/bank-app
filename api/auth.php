@@ -63,7 +63,10 @@ function api_register(): void
         'sssss'
     );
 
-    $_SESSION['user_id'] = (int) db_connect()->insert_id;
+    $clientId = (int) db_connect()->insert_id;
+    create_account_for_client($clientId);
+
+    $_SESSION['user_id'] = $clientId;
     $_SESSION['last_name'] = $lastName;
     $_SESSION['first_name'] = $firstName;
     $_SESSION['role'] = 'client';
@@ -116,4 +119,25 @@ function api_logout(): void
     session_destroy();
 
     respond(['success' => true, 'message' => 'Выход выполнен']);
+}
+
+/**
+ * Открывает новому клиенту первый рублевый счет с автоматически
+ * сгенерированным уникальным 20-значным номером.
+ */
+function create_account_for_client(int $clientId): void
+{
+    for ($attempt = 0; $attempt < 10; $attempt++) {
+        $number = '40817810' . str_pad((string) random_int(0, 999999999999), 12, '0', STR_PAD_LEFT);
+
+        if (db_fetch_one('SELECT id FROM accounts WHERE account_number = ?', [$number], 's') === null) {
+            db_query(
+                'INSERT INTO accounts (client_id, account_number, currency, balance, opened_at) VALUES (?, ?, ?, 0.00, CURDATE())',
+                [$clientId, $number, 'RUB'],
+                'iss'
+            );
+
+            return;
+        }
+    }
 }

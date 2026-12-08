@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Мои счета — Банк «Донской»</title>
   <meta name="description" content="Список счетов клиента банка «Донской»: номер счёта, валюта, баланс и дата открытия.">
-  <link rel="stylesheet" href="styles/style.css">
+  <link rel="stylesheet" href="styles/style.css?v=2">
 </head>
 <body>
   <header class="header">
@@ -34,6 +34,13 @@
     <section class="page">
       <h1 class="page__title">Счета</h1>
       <p class="page__subtitle">Список ваших счетов с указанием валюты, баланса и даты открытия.</p>
+      <section class="card-panel" id="open-account-panel">
+        <h2 class="section-title">Открытие счета</h2>
+        <p class="page__subtitle">Откройте новый счет — он сразу появится в списке и будет доступен для пополнения и других операций.</p>
+        <button type="button" class="btn btn--primary" id="open-account-btn">Открыть новый счет</button>
+        <p class="message hidden" id="open-account-message"></p>
+      </section>
+
       <div class="table-wrap">
         <table class="table" id="accounts-table">
           <thead>
@@ -71,7 +78,7 @@
     </div>
   </footer>
 
-  <script src="js/script.js"></script>
+  <script src="js/script.js?v=2"></script>
   <script>initAccountsPage();</script>
 </body>
 </html>

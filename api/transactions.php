@@ -2,6 +2,7 @@
 /**
  * Финансовые операции клиентов и сотрудника банка.
  * Принимает POST-запросы с полем action:
+ *   deposit        — пополнение счета (внесение наличных);
  *   transfer_own   — перевод между своими счетами;
  *   transfer_client— перевод другому клиенту по номеру счёта;
  *   payment        — оплата услуг (ЖКХ, связь, штрафы, налоги);
@@ -24,7 +25,7 @@ if (!is_array($data)) {
 $action = $data['action'] ?? '';
 $amountRaw = $data['amount'] ?? '';
 
-if (!in_array($action, ['transfer_own', 'transfer_client', 'payment', 'interest'], true)) {
+if (!in_array($action, ['deposit', 'transfer_own', 'transfer_client', 'payment', 'interest'], true)) {
     respond(['success' => false, 'message' => 'Неизвестный тип операции'], 400);
 }
 
@@ -45,7 +46,9 @@ $mysqli = db_connect();
 $mysqli->begin_transaction();
 
 try {
-    if ($action === 'transfer_own') {
+    if ($action === 'deposit') {
+        deposit_funds($mysqli, $user, $account, $data, $amount);
+    } elseif ($action === 'transfer_own') {
         transfer_own($mysqli, $user, $account, $data, $amount);
     } elseif ($action === 'transfer_client') {
         transfer_client($mysqli, $user, $account, $data, $amount);
@@ -89,6 +92,24 @@ function find_account_for_user(int $accountId, array $user): array
     }
 
     return $account;
+}
+
+/**
+ * Пополнение счета: увеличение баланса и запись в историю операций.
+ */
+function deposit_funds(mysqli $mysqli, array $user, array $source, array $data, float $amount): void
+{
+    db_query(
+        'UPDATE accounts SET balance = balance + ? WHERE id = ?',
+        [$amount, $source['id']],
+        'di'
+    );
+
+    db_query(
+        'INSERT INTO operations (account_id, op_type, amount, description) VALUES (?, ?, ?, ?)',
+        [$source['id'], 'deposit', $amount, 'Пополнение счета (внесение наличных)'],
+        'idss'
+    );
 }
 
 /**

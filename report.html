@@ -52,12 +52,47 @@
       </form>
       <p class="message message--error hidden" id="report-error"></p>
 
+      <div class="stat-cards" id="report-cards">
+        <div class="stat-card">
+          <div class="stat-card__label">Поступления</div>
+          <div class="stat-card__value stat-card__value--positive" id="stat-in">—</div>
+          <div class="stat-card__hint">приход по счетам за период</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card__label">Списания и переводы</div>
+          <div class="stat-card__value stat-card__value--negative" id="stat-out">—</div>
+          <div class="stat-card__hint">расход по счетам за период</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card__label">Результат периода</div>
+          <div class="stat-card__value" id="stat-balance">—</div>
+          <div class="stat-card__hint">поступления минус списания</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card__label">Операции</div>
+          <div class="stat-card__value" id="stat-count">—</div>
+          <div class="stat-card__hint">количество операций</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card__label">Заявки на кредиты</div>
+          <div class="stat-card__value" id="stat-credits">—</div>
+          <div class="stat-card__hint" id="stat-credits-hint">&nbsp;</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card__label">Заявки на вклады</div>
+          <div class="stat-card__value" id="stat-deposits">—</div>
+          <div class="stat-card__hint" id="stat-deposits-hint">&nbsp;</div>
+        </div>
+      </div>
+
+      <h2 class="section-title">Структура операций за период</h2>
+
       <div class="table-wrap">
         <table class="table" id="report-table">
           <thead>
             <tr>
-              <th>Показатель</th>
-              <th>Количество операций</th>
+              <th>Тип операций</th>
+              <th>Количество</th>
               <th>Сумма, ₽</th>
             </tr>
           </thead>

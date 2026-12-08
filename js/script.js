@@ -14,6 +14,17 @@ const OP_TYPE_NAMES = {
   transfer: 'Перевод',
 };
 
+const APPLICATION_TYPE_NAMES = {
+  credit: 'Кредит',
+  deposit: 'Вклад',
+};
+
+const APPLICATION_STATUSES = {
+  new: ['Новая', 'badge--new'],
+  approved: ['Одобрена', 'badge--approved'],
+  rejected: ['Отклонена', 'badge--rejected'],
+};
+
 /* ---------- Общие вспомогательные функции ---------- */
 
 async function apiGet(url) {
@@ -520,8 +531,11 @@ function initCreditsPage() {
       return;
     }
 
-    if (currentUser.role === 'employee' && applySection) {
-      applySection.classList.add('hidden');
+    if (currentUser.role === 'employee') {
+      if (applySection) {
+        applySection.classList.add('hidden');
+      }
+      initApplicationsPanel();
     }
   });
 
@@ -605,30 +619,107 @@ function initCreditsPage() {
   });
 }
 
+/* ---------- Панель заявок клиентов (сотрудник банка) ---------- */
+
+function renderApplications(applications) {
+  const tbody = document.querySelector('#applications-table tbody');
+
+  if (applications.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="9" class="table__empty">Заявок по выбранному фильтру нет.</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = applications.map((item) => {
+    const statusInfo = APPLICATION_STATUSES[item.status] || ['—', ''];
+    const actions = item.status === 'new'
+      ? `<button type="button" class="btn btn--small btn--success" data-action="approved" data-type="${escapeHtml(item.type)}" data-id="${Number(item.id)}">Принять</button>` +
+        `<button type="button" class="btn btn--small btn--danger" data-action="rejected" data-type="${escapeHtml(item.type)}" data-id="${Number(item.id)}">Отклонить</button>`
+      : '<span class="table__muted">—</span>';
+
+    return `
+      <tr>
+        <td>${escapeHtml(item.client_name)}</td>
+        <td>${APPLICATION_TYPE_NAMES[item.type] || escapeHtml(item.type)}</td>
+        <td>${escapeHtml(item.product_name)}</td>
+        <td>${formatMoney(item.amount)}</td>
+        <td>${Number(item.term_months)}</td>
+        <td>${formatMoney(item.rate)}%</td>
+        <td>${formatDate(item.created_at)}</td>
+        <td><span class="badge ${statusInfo[1]}">${statusInfo[0]}</span></td>
+        <td class="table__actions">${actions}</td>
+      </tr>`;
+  }).join('');
+}
+
+async function loadApplications() {
+  const statusSelect = document.getElementById('applications-status');
+  const status = statusSelect ? statusSelect.value : '';
+  const params = status !== '' ? `?status=${encodeURIComponent(status)}` : '';
+  const data = await apiGet(`api/applications.php${params}`);
+  renderApplications(data.applications);
+}
+
+function initApplicationsPanel() {
+  const section = document.getElementById('applications-section');
+
+  if (!section) {
+    return;
+  }
+
+  section.classList.remove('hidden');
+
+  const message = document.getElementById('applications-message');
+  const statusSelect = document.getElementById('applications-status');
+  const tbody = document.querySelector('#applications-table tbody');
+
+  const reload = async () => {
+    try {
+      await loadApplications();
+    } catch (error) {
+      showMessage(message, error.message, true);
+    }
+  };
+
+  if (statusSelect) {
+    statusSelect.addEventListener('change', reload);
+  }
+
+  tbody.addEventListener('click', async (event) => {
+    const button = event.target.closest('button[data-action]');
+
+    if (!button) {
+      return;
+    }
+
+    button.disabled = true;
+
+    try {
+      const data = await apiPost('api/applications.php', {
+        type: button.dataset.type,
+        id: Number(button.dataset.id),
+        status: button.dataset.action,
+      });
+      showMessage(message, data.message, false);
+      await reload();
+    } catch (error) {
+      showMessage(message, error.message, true);
+      button.disabled = false;
+    }
+  });
+
+  reload();
+}
+
 /* ---------- Страница финансовой отчётности ---------- */
 
 function initReportPage() {
   initBurger();
   initLogout();
 
-  loadCurrentUser().then(() => {
-    if (!currentUser || currentUser.role !== 'employee') {
-      window.location.href = 'index.html';
-      return;
-    }
-
-    const now = new Date();
-    const firstDay = new Date(now.getFullYear(), now.getMonth(), 1);
-
-    document.getElementById('report-from').value = firstDay.toISOString().slice(0, 10);
-    document.getElementById('report-to').value = now.toISOString().slice(0, 10);
-  });
-
   const form = document.getElementById('report-filter');
   const errorBox = document.getElementById('report-error');
 
-  form.addEventListener('submit', async (event) => {
-    event.preventDefault();
+  const generateReport = async () => {
     hideMessage(errorBox);
 
     const dateFrom = document.getElementById('report-from').value;
@@ -647,12 +738,59 @@ function initReportPage() {
     } catch (error) {
       showMessage(errorBox, error.message, true);
     }
+  };
+
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    generateReport();
   });
+
+  loadCurrentUser().then(() => {
+    if (!currentUser || currentUser.role !== 'employee') {
+      window.location.href = 'index.html';
+      return;
+    }
+
+    const now = new Date();
+    const firstDay = new Date(now.getFullYear(), now.getMonth(), 1);
+
+    document.getElementById('report-from').value = firstDay.toISOString().slice(0, 10);
+    document.getElementById('report-to').value = now.toISOString().slice(0, 10);
+
+    generateReport();
+  });
+}
+
+function setReportCard(id, value, hint) {
+  const element = document.getElementById(id);
+  if (element) {
+    element.textContent = value;
+  }
+
+  if (hint !== undefined) {
+    const hintElement = document.getElementById(`${id}-hint`);
+    if (hintElement) {
+      hintElement.textContent = hint;
+    }
+  }
 }
 
 function renderReport(data) {
   const tbody = document.querySelector('#report-table tbody');
   const totals = data.totals;
+
+  setReportCard('stat-in', `${formatMoney(totals.totalIn)} ₽`);
+  setReportCard('stat-out', `${formatMoney(totals.totalOut)} ₽`);
+  setReportCard('stat-count', String(totals.operationsCount));
+  setReportCard('stat-credits', String(totals.creditsCount), `на сумму ${formatMoney(totals.creditsAmount)} ₽`);
+  setReportCard('stat-deposits', String(totals.depositsCount), `на сумму ${formatMoney(totals.depositsAmount)} ₽`);
+
+  const balanceElement = document.getElementById('stat-balance');
+  if (balanceElement) {
+    balanceElement.textContent = `${formatMoney(totals.balance)} ₽`;
+    balanceElement.classList.toggle('stat-card__value--positive', totals.balance >= 0);
+    balanceElement.classList.toggle('stat-card__value--negative', totals.balance < 0);
+  }
 
   const rows = [];
 
@@ -667,29 +805,9 @@ function renderReport(data) {
 
   rows.push(`
     <tr>
-      <td><strong>Поступления и списания за период</strong></td>
+      <td><strong>Итого за период</strong></td>
       <td><strong>${totals.operationsCount}</strong></td>
       <td><strong>${formatMoney(totals.balance)}</strong></td>
-    </tr>
-    <tr>
-      <td>Поступления (приход)</td>
-      <td>—</td>
-      <td class="amount-positive">${formatMoney(totals.totalIn)}</td>
-    </tr>
-    <tr>
-      <td>Списания и переводы (расход)</td>
-      <td>—</td>
-      <td class="amount-negative">${formatMoney(totals.totalOut)}</td>
-    </tr>
-    <tr>
-      <td>Заявки на кредиты</td>
-      <td>${totals.creditsCount}</td>
-      <td>${formatMoney(totals.creditsAmount)}</td>
-    </tr>
-    <tr>
-      <td>Заявки на депозиты</td>
-      <td>${totals.depositsCount}</td>
-      <td>${formatMoney(totals.depositsAmount)}</td>
     </tr>`);
 
   tbody.innerHTML = rows.join('');

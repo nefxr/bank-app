@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Личный кабинет — Банк «Донской»</title>
+  <meta name="description" content="Личный кабинет клиента и сотрудника банка «Донской»: профиль, статистика по счетам, последние операции и заявки.">
+  <link rel="stylesheet" href="styles/style.css?v=3">
+</head>
+<body class="cab-body">
+  <div class="cabinet">
+    <aside class="cab-sidebar">
+      <a href="index.html" class="cab-logo">
+        <img src="img/logo.svg" alt="Логотип банка «Донской»" class="cab-logo__img">
+        <span class="cab-logo__text">Банк «Донской»</span>
+      </a>
+
+      <nav class="cab-menu">
+        <a href="cabinet.html" class="cab-menu__link is-active">Личный кабинет</a>
+        <a href="accounts.html" class="cab-menu__link">Счета</a>
+        <a href="operations.html" class="cab-menu__link">Операции</a>
+        <a href="credits.html" class="cab-menu__link">Кредиты и вклады</a>
+        <a href="report.html" class="cab-menu__link employee-required">Отчётность</a>
+      </nav>
+
+      <div class="cab-sidebar__bottom">
+        <a href="#" class="cab-menu__link" id="logout-link">Выйти</a>
+        <p class="cab-sidebar__note">Лицензия ЦБ РФ № 1000</p>
+      </div>
+    </aside>
+
+    <div class="cab-main">
+      <header class="cab-topbar">
+        <h1 class="cab-topbar__title">Личный кабинет</h1>
+        <div class="cab-topbar__user">
+          <span class="cab-topbar__name" id="cab-user-name">—</span>
+          <span class="cab-avatar cab-avatar--small" id="cab-avatar-small">?</span>
+        </div>
+      </header>
+
+      <main class="cab-content">
+        <section class="cab-grid">
+          <section class="cab-card cab-profile">
+            <div class="cab-avatar" id="cab-avatar">?</div>
+            <h2 class="cab-profile__name" id="cab-profile-name">Загрузка…</h2>
+            <p class="cab-profile__role" id="cab-profile-role"></p>
+            <dl class="cab-profile__rows">
+              <div class="cab-row">
+                <dt>Email</dt>
+                <dd id="cab-email">—</dd>
+              </div>
+              <div class="cab-row">
+                <dt>ID</dt>
+                <dd id="cab-id">—</dd>
+              </div>
+              <div class="cab-row">
+                <dt>Дата регистрации</dt>
+                <dd id="cab-registered">—</dd>
+              </div>
+              <div class="cab-row">
+                <dt>Счетов</dt>
+                <dd id="cab-accounts">—</dd>
+              </div>
+            </dl>
+          </section>
+
+          <section class="cab-stats">
+            <div class="cab-tile">
+              <span class="cab-tile__value" id="cab-tile-1">—</span>
+              <span class="cab-tile__label" id="cab-tile-1-label"></span>
+            </div>
+            <div class="cab-tile">
+              <span class="cab-tile__value" id="cab-tile-2">—</span>
+              <span class="cab-tile__label" id="cab-tile-2-label"></span>
+            </div>
+            <div class="cab-tile">
+              <span class="cab-tile__value" id="cab-tile-3">—</span>
+              <span class="cab-tile__label" id="cab-tile-3-label"></span>
+            </div>
+            <div class="cab-tile">
+              <span class="cab-tile__value" id="cab-tile-4">—</span>
+              <span class="cab-tile__label" id="cab-tile-4-label"></span>
+            </div>
+          </section>
+        </section>
+
+        <section class="cab-promo">
+          <div class="cab-promo__info">
+            <h2 class="cab-promo__title" id="cab-promo-title">Финансовая сводка</h2>
+            <p class="cab-promo__text" id="cab-promo-text">Загрузка…</p>
+          </div>
+          <a class="btn btn--success" id="cab-promo-btn" href="operations.html">Пополнить счёт</a>
+        </section>
+
+        <section class="cab-card cab-recent">
+          <h2 class="cab-recent__title" id="cab-recent-title">Последние операции</h2>
+          <div class="table-wrap">
+            <table class="table" id="cab-table">
+              <thead id="cab-table-head"></thead>
+              <tbody>
+                <tr>
+                  <td colspan="4" class="table__empty">Загрузка данных…</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <p class="message message--error hidden" id="cab-error"></p>
+      </main>
+    </div>
+  </div>
+
+  <script src="js/script.js?v=3"></script>
+  <script>initCabinetPage();</script>
+</body>
+</html>

@@ -24,7 +24,18 @@ switch ($action) {
         break;
 
     case 'status':
-        respond(['success' => true, 'user' => current_user()]);
+        $user = current_user();
+
+        if ($user !== null) {
+            $extra = db_fetch_one('SELECT email, created_at FROM clients WHERE id = ?', [$user['id']], 'i');
+
+            if ($extra !== null) {
+                $user['email'] = $extra['email'];
+                $user['registered_at'] = $extra['created_at'];
+            }
+        }
+
+        respond(['success' => true, 'user' => $user]);
 
     default:
         respond(['success' => false, 'message' => 'Неизвестное действие'], 400);

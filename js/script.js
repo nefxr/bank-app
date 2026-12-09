@@ -232,7 +232,7 @@ function initLoginPage() {
   initLogout();
   loadCurrentUser().then(() => {
     if (currentUser) {
-      window.location.href = 'accounts.html';
+      window.location.href = 'cabinet.html';
     }
   });
 
@@ -253,7 +253,7 @@ function initLoginPage() {
 
     try {
       await apiPostForm('api/auth.php', formData);
-      window.location.href = 'accounts.html';
+      window.location.href = 'cabinet.html';
     } catch (error) {
       showMessage(message, error.message, true);
     }
@@ -286,7 +286,7 @@ function initRegisterPage() {
       await apiPostForm('api/auth.php', formData);
       showMessage(message, 'Регистрация выполнена успешно. Личный кабинет открыт.', false);
       setTimeout(() => {
-        window.location.href = 'accounts.html';
+        window.location.href = 'cabinet.html';
       }, 800);
     } catch (error) {
       showMessage(message, error.message, true);
@@ -398,6 +398,32 @@ function escapeHtml(value) {
     .replace(/"/g, '&quot;');
 }
 
+function operationTypeName(opType) {
+  const type = String(opType || '');
+  return OP_TYPE_NAMES[type] || (type !== '' ? escapeHtml(type) : 'Операция');
+}
+
+function getOperationDirection(operation) {
+  const type = String(operation.op_type || '');
+  const description = String(operation.description || '');
+  const positiveTypes = ['deposit', 'interest'];
+  const negativeTypes = ['withdrawal', 'payment'];
+
+  if (positiveTypes.includes(type)) {
+    return 'in';
+  }
+
+  if (negativeTypes.includes(type)) {
+    return 'out';
+  }
+
+  if (description.startsWith('Зачисление') || description.startsWith('Перевод от')) {
+    return 'in';
+  }
+
+  return 'neutral';
+}
+
 function renderOperations(operations) {
   const tbody = document.querySelector('#operations-table tbody');
 
@@ -408,17 +434,12 @@ function renderOperations(operations) {
 
   tbody.innerHTML = operations
     .map((operation, index) => {
-      const type = String(operation.op_type || '');
-      const description = String(operation.description || '');
-      const positiveTypes = ['deposit', 'interest'];
-      const negativeTypes = ['withdrawal', 'payment'];
-      const isPositive = positiveTypes.includes(type)
-        || (!negativeTypes.includes(type)
-          && (description.startsWith('Зачисление') || description.startsWith('Перевод от')));
-      const isNeutral = !positiveTypes.includes(type) && !negativeTypes.includes(type) && !isPositive;
-      const sign = isNeutral ? '' : (isPositive ? '+' : '−');
-      const amountClass = isNeutral ? 'amount-neutral' : (isPositive ? 'amount-positive' : 'amount-negative');
-      const typeName = OP_TYPE_NAMES[type] || (type !== '' ? escapeHtml(type) : 'Операция');
+      const typeName = operationTypeName(operation.op_type);
+      const direction = getOperationDirection(operation);
+      const sign = direction === 'neutral' ? '' : (direction === 'in' ? '+' : '−');
+      const amountClass = direction === 'neutral'
+        ? 'amount-neutral'
+        : (direction === 'in' ? 'amount-positive' : 'amount-negative');
 
       return `
         <tr>
@@ -1063,4 +1084,174 @@ function renderReport(data) {
     </tr>`);
 
   tbody.innerHTML = rows.join('');
+}
+
+/* ---------- Личный кабинет (дашборд для клиента и сотрудника) ---------- */
+
+function avatarInitials(user) {
+  const first = String(user.first_name || '').trim();
+  const last = String(user.last_name || '').trim();
+  return ((first[0] || '') + (last[0] || '')).toUpperCase() || '?';
+}
+
+function setTile(index, value, label) {
+  document.getElementById(`cab-tile-${index}`).textContent = value;
+  document.getElementById(`cab-tile-${index}-label`).textContent = label;
+}
+
+function setCabTable(headers, rowsHtml) {
+  document.getElementById('cab-table-head').innerHTML =
+    `<tr>${headers.map((header) => `<th>${header}</th>`).join('')}</tr>`;
+  document.querySelector('#cab-table tbody').innerHTML = rowsHtml;
+}
+
+function renderCabinetProfile(user) {
+  const initials = avatarInitials(user);
+  const fullName = `${user.last_name} ${user.first_name}`.trim();
+  const isEmployee = user.role === 'employee';
+
+  document.getElementById('cab-avatar').textContent = initials;
+  document.getElementById('cab-avatar-small').textContent = initials;
+  document.getElementById('cab-user-name').textContent = fullName;
+  document.getElementById('cab-profile-name').textContent = fullName;
+  document.getElementById('cab-profile-role').textContent = isEmployee
+    ? 'Сотрудник банка'
+    : 'Клиент банка';
+  document.getElementById('cab-email').textContent = user.email || '—';
+  document.getElementById('cab-id').textContent = String(user.id).padStart(3, '0');
+  document.getElementById('cab-registered').textContent = user.registered_at
+    ? formatDate(user.registered_at)
+    : '—';
+}
+
+function renderClientCabinet(accounts, operations, applications) {
+  const rubBalance = accounts
+    .filter((account) => account.currency === 'RUB')
+    .reduce((sum, account) => sum + Number(account.balance), 0);
+  const newApplications = applications.filter((item) => item.status === 'new').length;
+
+  document.getElementById('cab-accounts').textContent = String(accounts.length);
+  setTile(1, `${formatMoney(rubBalance)} ₽`, 'Всего на рублевых счетах');
+  setTile(2, String(accounts.length), 'Открыто счетов');
+  setTile(3, String(operations.length), 'Операций в истории');
+  setTile(4, String(newApplications), 'Новых заявок');
+
+  const recent = operations.slice(0, 5);
+
+  if (recent.length === 0) {
+    setCabTable(
+      ['Дата', 'Тип', 'Сумма', 'Описание'],
+      '<tr><td colspan="4" class="table__empty">Операций пока нет. Пополни счёт, чтобы начать работу.</td></tr>',
+    );
+    return;
+  }
+
+  setCabTable(
+    ['Дата', 'Тип', 'Сумма', 'Описание'],
+    recent
+      .map((operation) => {
+        const direction = getOperationDirection(operation);
+        const sign = direction === 'neutral' ? '' : (direction === 'in' ? '+' : '−');
+        const amountClass = direction === 'neutral'
+          ? 'amount-neutral'
+          : (direction === 'in' ? 'amount-positive' : 'amount-negative');
+
+        return `
+          <tr>
+            <td>${formatDateTime(operation.op_date)}</td>
+            <td>${operationTypeName(operation.op_type)}</td>
+            <td class="${amountClass}">${sign}${formatMoney(operation.amount)} ${escapeHtml(operation.currency)}</td>
+            <td>${escapeHtml(operation.description)}</td>
+          </tr>`;
+      })
+      .join(''),
+  );
+}
+
+function renderEmployeeCabinet(accounts, applications) {
+  const clients = new Set(accounts.map((account) => account.client_name).filter(Boolean));
+  const newApplications = applications.filter((item) => item.status === 'new').length;
+
+  document.getElementById('cab-accounts').textContent = String(accounts.length);
+  setTile(1, String(clients.size), 'Клиентов банка');
+  setTile(2, String(accounts.length), 'Счетов открыто');
+  setTile(3, String(newApplications), 'Новых заявок');
+  setTile(4, String(applications.length), 'Заявок всего');
+
+  const recent = applications.slice(0, 5);
+
+  document.getElementById('cab-recent-title').textContent = 'Последние заявки клиентов';
+
+  if (recent.length === 0) {
+    setCabTable(
+      ['Клиент', 'Тип', 'Сумма', 'Статус'],
+      '<tr><td colspan="4" class="table__empty">Заявок пока нет.</td></tr>',
+    );
+    return;
+  }
+
+  setCabTable(
+    ['Клиент', 'Тип', 'Сумма', 'Статус'],
+    recent
+      .map((item) => {
+        const status = APPLICATION_STATUSES[item.status] || [item.status, ''];
+        const badgeClass = status[1] || '';
+
+        return `
+          <tr>
+            <td>${escapeHtml(item.client_name)}</td>
+            <td>${APPLICATION_TYPE_NAMES[item.type] || escapeHtml(item.type)}</td>
+            <td>${formatMoney(item.amount)} ₽</td>
+            <td><span class="badge ${badgeClass}">${status[0]}</span></td>
+          </tr>`;
+      })
+      .join(''),
+  );
+}
+
+function initCabinetPage() {
+  initLogout();
+
+  loadCurrentUser().then(async () => {
+    if (!currentUser) {
+      window.location.href = 'login.html';
+      return;
+    }
+
+    updateNav();
+    renderCabinetProfile(currentUser);
+
+    const errorBox = document.getElementById('cab-error');
+    const isEmployee = currentUser.role === 'employee';
+
+    document.getElementById('cab-promo-text').textContent = isEmployee
+      ? 'Обрабатывайте заявки клиентов, следите за счетами и формируйте сводный финансовый отчёт за любой период.'
+      : 'Пополняйте счёт, переводите деньги между своими счетами и другим клиентам, оплачивайте услуги — всё в разделе «Операции».';
+    document.getElementById('cab-promo-btn').textContent = isEmployee
+      ? 'Сформировать отчёт'
+      : 'Пополнить счёт';
+    document.getElementById('cab-promo-btn').href = isEmployee
+      ? 'report.html'
+      : 'operations.html';
+
+    try {
+      const [accountsData, operationsData, applicationsData] = await Promise.all([
+        apiGet('api/accounts.php'),
+        apiGet('api/operations.php'),
+        apiGet('api/applications.php'),
+      ]);
+
+      const accounts = accountsData.accounts || [];
+      const applications = applicationsData.applications || [];
+      const operations = isEmployee ? [] : (operationsData.operations || []);
+
+      if (isEmployee) {
+        renderEmployeeCabinet(accounts, applications);
+      } else {
+        renderClientCabinet(accounts, operations, applications);
+      }
+    } catch (error) {
+      showMessage(errorBox, error.message, true);
+    }
+  });
 }

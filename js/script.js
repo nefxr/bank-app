@@ -168,6 +168,20 @@ function updateNav() {
   const authed = currentUser !== null;
   const isEmployee = authed && currentUser.role === 'employee';
 
+  if (authed) {
+    const cabName = document.getElementById('cab-user-name');
+
+    if (cabName) {
+      cabName.textContent = `${currentUser.last_name} ${currentUser.first_name}`.trim();
+    }
+
+    const cabAvatar = document.getElementById('cab-avatar-small');
+
+    if (cabAvatar) {
+      cabAvatar.textContent = avatarInitials(currentUser);
+    }
+  }
+
   document.querySelectorAll('.auth-required').forEach((link) => {
     link.classList.toggle('hidden', !authed);
   });

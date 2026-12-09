@@ -5,35 +5,40 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Мои счета — Банк «Донской»</title>
   <meta name="description" content="Список счетов клиента банка «Донской»: номер счёта, валюта, баланс и дата открытия.">
-  <link rel="stylesheet" href="styles/style.css?v=3">
+  <link rel="stylesheet" href="styles/style.css?v=4">
 </head>
-<body>
-  <header class="header">
-    <div class="header__inner">
-      <a href="index.html" class="logo">
-        <img src="img/logo.svg" alt="Логотип банка «Донской»" class="logo__img">
-        <span class="logo__text">Банк «Донской»</span>
+<body class="cab-body">
+  <div class="cabinet">
+    <aside class="cab-sidebar">
+      <a href="index.html" class="cab-logo">
+        <img src="img/logo.svg" alt="Логотип банка «Донской»" class="cab-logo__img">
+        <span class="cab-logo__text">Банк «Донской»</span>
       </a>
-      <button class="burger" id="burger" aria-label="Открыть меню">
-        <span></span><span></span><span></span>
-      </button>
-      <nav class="nav" id="nav">
-        <a href="index.html" class="nav__link">Главная</a>
-        <a href="cabinet.html" class="nav__link auth-required">Кабинет</a>
-        <a href="accounts.html" class="nav__link nav__link--active auth-required">Счета</a>
-        <a href="operations.html" class="nav__link auth-required">Операции</a>
-        <a href="credits.html" class="nav__link auth-required">Кредиты и депозиты</a>
-        <a href="report.html" class="nav__link employee-required">Отчётность</a>
-        <a href="login.html" class="nav__link guest-required">Вход</a>
-        <a href="register.html" class="nav__link guest-required">Регистрация</a>
-        <a href="#" class="nav__link auth-required" id="logout-link">Выход</a>
-      </nav>
-    </div>
-  </header>
 
-  <main>
-    <section class="page">
-      <h1 class="page__title">Счета</h1>
+      <nav class="cab-menu">
+        <a href="cabinet.html" class="cab-menu__link">Личный кабинет</a>
+        <a href="accounts.html" class="cab-menu__link is-active">Счета</a>
+        <a href="operations.html" class="cab-menu__link">Операции</a>
+        <a href="credits.html" class="cab-menu__link">Кредиты и вклады</a>
+        <a href="report.html" class="cab-menu__link employee-required">Отчётность</a>
+      </nav>
+
+      <div class="cab-sidebar__bottom">
+        <a href="#" class="cab-menu__link" id="logout-link">Выйти</a>
+        <p class="cab-sidebar__note">Лицензия ЦБ РФ № 1000</p>
+      </div>
+    </aside>
+
+    <div class="cab-main">
+      <header class="cab-topbar">
+        <h1 class="cab-topbar__title">Счета</h1>
+        <div class="cab-topbar__user">
+          <span class="cab-topbar__name" id="cab-user-name">—</span>
+          <span class="cab-avatar cab-avatar--small" id="cab-avatar-small">?</span>
+        </div>
+      </header>
+
+      <main class="cab-content">
       <p class="page__subtitle">Список ваших счетов с указанием валюты, баланса и даты открытия.</p>
       <section class="card-panel" id="open-account-panel">
         <h2 class="section-title">Открытие счета</h2>
@@ -61,25 +66,12 @@
         </table>
       </div>
       <p class="message message--error hidden" id="accounts-error"></p>
-    </section>
-  </main>
-
-  <footer class="footer">
-    <div class="footer__inner">
-      <div class="footer__col">
-        <h3 class="footer__title">Банк «Донской»</h3>
-        <p class="footer__text">Лицензия ЦБ РФ № 1000. Все операции защищены.</p>
-      </div>
-      <div class="footer__col">
-        <h3 class="footer__title">Контакты</h3>
-        <p class="footer__text">Адрес: г. Донской, ул. Заводская, д. 1</p>
-        <p class="footer__text">Телефон: 8 (800) 000-00-00</p>
-        <p class="footer__text">E-mail: info@donskoy-bank.ru</p>
-      </div>
+    
+      </main>
     </div>
-  </footer>
+  </div>
 
-  <script src="js/script.js?v=3"></script>
+  <script src="js/script.js?v=4"></script>
   <script>initAccountsPage();</script>
 </body>
 </html>
